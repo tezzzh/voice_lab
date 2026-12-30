@@ -1,3 +1,6 @@
+import "./debug";
+import { setupTuner } from "./tuner";
+
 // Shows whether the Python backend answers. The E2E test reads #backend-status.
 const backendStatus = document.querySelector<HTMLSpanElement>("#backend-status")!;
 
@@ -10,4 +13,4 @@ fetch("/api/health")
     backendStatus.textContent = "error";
   });
 
-export {};
+setupTuner();

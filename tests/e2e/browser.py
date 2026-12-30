@@ -1,0 +1,75 @@
+"""Thin helpers around the agent-browser CLI, plus the pass/fail bookkeeping for E2E checks."""
+
+import json
+import os
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+ARTIFACTS = ROOT / "artifacts" / "verify"
+SESSION = f"verify-{os.getpid()}"
+
+failures: list[str] = []
+metrics: dict[str, object] = {}
+
+
+def check(ok: bool, label: str, detail: str = "") -> bool:
+    print(f"  [{'PASS' if ok else 'FAIL'}] {label}" + (f": {detail}" if detail else ""))
+    if not ok:
+        failures.append(label)
+    return ok
+
+
+def info(label: str, value: object) -> None:
+    metrics[label] = value
+    print(f"  [INFO] {label} = {value}")
+
+
+def ab(*args: str, timeout: float = 60) -> dict:
+    """Run one agent-browser command and return its JSON envelope."""
+    env = {
+        **os.environ,
+        "AGENT_BROWSER_CONFIG": str(ROOT / "config" / "agent-browser.json"),
+        "AGENT_BROWSER_SESSION": SESSION,
+    }
+    try:
+        proc = subprocess.run(
+            ["agent-browser", "--json", *args],
+            cwd=ROOT,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+    except subprocess.TimeoutExpired:
+        return {"success": False, "error": f"agent-browser {args[0]} timed out after {timeout}s"}
+    try:
+        return json.loads(proc.stdout.strip().splitlines()[-1])
+    except (json.JSONDecodeError, IndexError):
+        return {"success": False, "error": (proc.stderr or proc.stdout).strip()}
+
+
+def js(expression: str, timeout: float = 60):
+    """Evaluate JavaScript in the page and return its result (None on failure)."""
+    reply = ab("eval", expression, timeout=timeout)
+    if not reply.get("success"):
+        print(f"  [WARN] eval failed: {reply.get('error')}")
+        return None
+    return reply.get("data", {}).get("result")
+
+
+def text(selector: str) -> str | None:
+    return ab("get", "text", selector).get("data", {}).get("text")
+
+
+def wait_js(condition: str, timeout_ms: int = 10000) -> dict:
+    return ab("wait", "--fn", condition, "--timeout", str(timeout_ms))
+
+
+def screenshot(name: str) -> Path:
+    ARTIFACTS.mkdir(parents=True, exist_ok=True)
+    path = ARTIFACTS / name
+    path.unlink(missing_ok=True)
+    taken = ab("screenshot", str(path))
+    check(bool(taken.get("success")) and path.exists(), f"screenshot {name} saved", str(path))
+    return path

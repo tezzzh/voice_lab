@@ -4,10 +4,27 @@
     <meta charset="UTF-8" />
     <title>练声</title>
     <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <h1>练声</h1>
-    <p>后端状态：<span id="backend-status">检查中</span></p>
+    <header>
+      <h1>练声</h1>
+      <p class="hint">后端状态：<span id="backend-status">检查中</span> · 请戴耳机</p>
+    </header>
+
+    <section id="tuner" class="panel">
+      <h2>调音器</h2>
+      <button id="tuner-toggle" type="button">开始调音器</button>
+      <div class="tuner-readout">
+        <div id="tuner-note" class="tuner-note">—</div>
+        <div class="tuner-detail">
+          <span id="tuner-hz">—</span>
+          <span id="tuner-cents">—</span>
+        </div>
+        <div id="tuner-status" class="tuner-status">未开始</div>
+      </div>
+    </section>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
