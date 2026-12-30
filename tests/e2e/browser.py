@@ -63,7 +63,10 @@ def text(selector: str) -> str | None:
 
 
 def wait_js(condition: str, timeout_ms: int = 10000) -> dict:
-    return ab("wait", "--fn", condition, "--timeout", str(timeout_ms))
+    # The CLI call must outlive the browser-side wait, or it is killed before the wait ends.
+    return ab(
+        "wait", "--fn", condition, "--timeout", str(timeout_ms), timeout=timeout_ms / 1000 + 30
+    )
 
 
 def screenshot(name: str) -> Path:

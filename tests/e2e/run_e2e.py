@@ -6,12 +6,15 @@ Each feature's checks live in its own check_*.py module.
 """
 
 import json
+import os
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 
 import check_keyboard
+import check_recorder
 import check_tuner
 from browser import ARTIFACTS, ROOT, ab, check, failures, info, js, metrics, screenshot, text
 
@@ -88,6 +91,7 @@ def run_checks() -> None:
     page_checks()
     check_tuner.run()
     check_keyboard.run()
+    check_recorder.run()
     browser_health_checks()
 
 
@@ -97,10 +101,14 @@ def main() -> int:
             print(f"port {port} is already in use; stop that process first")
             return 3
 
+    # The backend writes recordings to a throwaway folder, never to the user's recordings/.
+    recordings_tmp = tempfile.TemporaryDirectory(prefix="voice-e2e-recordings-")
+    os.environ["RECORDINGS_DIR"] = recordings_tmp.name
     servers = [
         subprocess.Popen(
             ["uv", "run", "uvicorn", "app.main:app", "--port", str(BACKEND_PORT)],
             cwd=ROOT / "backend",
+            env=os.environ.copy(),
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         ),
@@ -126,6 +134,7 @@ def main() -> int:
                 server.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 server.kill()
+        recordings_tmp.cleanup()
 
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     (ARTIFACTS / "e2e_metrics.json").write_text(json.dumps(metrics, indent=2, ensure_ascii=False))

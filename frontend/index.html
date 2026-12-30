@@ -25,6 +25,15 @@
       </div>
     </section>
 
+    <section id="recorder" class="panel">
+      <h2>练声录音</h2>
+      <p class="hint">最长 2 分钟，停止后自动保存到 recordings/ 并开始分析。请戴耳机。</p>
+      <button id="record-toggle" type="button">开始录音</button>
+      <span id="record-timer" class="record-timer">0:00 / 2:00</span>
+      <span id="record-status" class="record-status">未开始</span>
+      <div><audio id="record-player" controls hidden></audio></div>
+    </section>
+
     <section id="keyboard" class="panel">
       <h2>钢琴键盘</h2>
       <p id="keyboard-octave" class="hint">加载中</p>
