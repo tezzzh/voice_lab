@@ -1,0 +1,13 @@
+// Shows whether the Python backend answers. The E2E test reads #backend-status.
+const backendStatus = document.querySelector<HTMLSpanElement>("#backend-status")!;
+
+fetch("/api/health")
+  .then((response) => response.json())
+  .then((body: { status: string }) => {
+    backendStatus.textContent = body.status;
+  })
+  .catch(() => {
+    backendStatus.textContent = "error";
+  });
+
+export {};

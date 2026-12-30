@@ -18,6 +18,8 @@ Only a real run of `./scripts/verify.sh` can show that a change works. "It compi
    - Exit code: the value of `$?`. Do not write "passed" without the number.
    - Key output: the lines that show the result or the first failure, quoted as they appear.
 3. A non-zero exit code means "not done". Read the failure, fix the root cause, and run the script again. Do not weaken, skip, or delete a check to make it pass.
-4. When a check fails, first rule out the way you checked it (wrong directory, stale build, missing env) before you blame the code.
+4. When a check fails, first rule out the way you checked it (wrong directory, stale build, missing env) before you blame the code. For E2E failures, also rule out the browser setup: `AGENT_BROWSER_CONFIG=config/agent-browser.json` loaded, Chrome path valid, port free, fake-mic flags present.
 5. If `./scripts/verify.sh` is missing or not executable, say so and stop. Do not create or edit it unless the user asks.
 6. Run the script on the current working tree after your last edit. A run from before the edit does not count.
+7. Look at every screenshot in `artifacts/verify/` with `~/.pi/agent/skills/view-image/scripts/view_image.py <png> "<question>"`. Ask a question you can check, such as "What note does the tuner show? Quote the text on screen." Report the path and what was seen. Screenshots are supporting evidence; DOM assertions in the script decide pass or fail.
+8. Report every performance number next to its threshold, for example `tuner p95 = 42 ms (threshold < 100 ms)`. Thresholds live in `docs/design.md`.
