@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 
+import check_keyboard
 import check_tuner
 from browser import ARTIFACTS, ROOT, ab, check, failures, info, js, metrics, screenshot, text
 
@@ -86,6 +87,7 @@ def run_checks() -> None:
         sys.exit(3)
     page_checks()
     check_tuner.run()
+    check_keyboard.run()
     browser_health_checks()
 
 

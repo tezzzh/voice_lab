@@ -14,3 +14,39 @@ button { font-size: 15px; padding: 6px 14px; cursor: pointer; }
 .tuner-note { font-size: 56px; font-weight: 700; min-width: 3.5em; }
 .tuner-detail { display: flex; flex-direction: column; font-size: 20px; gap: 4px; min-width: 9em; }
 .tuner-status { font-size: 20px; color: #555; }
+.piano {
+  position: relative;
+  height: 180px;
+  user-select: none;
+  touch-action: none;
+}
+.key {
+  position: absolute;
+  top: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  cursor: pointer;
+}
+.key.white {
+  height: 100%;
+  background: #fff;
+  border: 1px solid #999;
+  border-radius: 0 0 4px 4px;
+  z-index: 1;
+}
+.key.black {
+  height: 62%;
+  background: #222;
+  border-radius: 0 0 3px 3px;
+  z-index: 2;
+}
+.key.white.mapped { background: #f3f7ff; }
+.key.black.mapped { background: #2d3a55; }
+.key.white.down { background: #ffd27a; }
+.key.black.down { background: #c98a12; }
+.note-name { font-size: 10px; color: #666; margin-bottom: 4px; }
+.computer-key { font-size: 11px; font-weight: 600; color: #3a6fd8; margin-bottom: 2px; min-height: 13px; }
+.key.black .computer-key { color: #9cc0ff; }

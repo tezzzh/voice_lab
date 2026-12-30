@@ -5,6 +5,7 @@ import time
 import numpy as np
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 
+from app import keyboard
 from app.tuner import TunerSession
 
 app = FastAPI(title="voice-practice")
@@ -17,6 +18,11 @@ MAX_CHUNK_SECONDS = 1.0
 @app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/api/keyboard")
+def keyboard_layout() -> dict:
+    return keyboard.layout()
 
 
 @app.websocket("/api/tuner")

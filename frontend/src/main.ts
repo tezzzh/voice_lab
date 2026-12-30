@@ -1,4 +1,5 @@
 import "./debug";
+import { setupKeyboard } from "./keyboard";
 import { setupTuner } from "./tuner";
 
 // Shows whether the Python backend answers. The E2E test reads #backend-status.
@@ -14,3 +15,6 @@ fetch("/api/health")
   });
 
 setupTuner();
+setupKeyboard().catch((error: unknown) => {
+  document.querySelector("#keyboard-octave")!.textContent = `键盘加载失败：${String(error)}`;
+});
