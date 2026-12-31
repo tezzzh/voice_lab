@@ -2,7 +2,7 @@
 # The only verification entry point. Stops at the first failing step with a non-zero exit code.
 #
 #   ./scripts/verify.sh          full run, about 2.5 min (includes a real 2-minute recording)
-#   ./scripts/verify.sh --fast   about 30 s; skips only the 2-minute recording checks
+#   ./scripts/verify.sh --fast   about 25 s; skips only the 2-minute recording checks
 #
 # --fast still runs ruff, all pytest, tsc, vite build, and the E2E for page, tuner, keyboard,
 # the 3-second recording, and feedback. Skipped checks are printed as [SKIP]. A --fast pass does

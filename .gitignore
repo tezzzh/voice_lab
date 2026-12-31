@@ -1,8 +1,21 @@
+# User data and run output. Never commit: recordings are the user's voice, artifacts are
+# screenshots, logs and metrics from verification runs.
 recordings/
 artifacts/
+
+# Secrets (the Gemini key will live in an env file, never in the repo).
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
 node_modules/
 frontend/dist/
 .venv/
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+
+# OS and editor files (not every clone has a global ignore)
+.DS_Store
+*~

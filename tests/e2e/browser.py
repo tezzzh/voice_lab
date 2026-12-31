@@ -14,11 +14,10 @@ skipped: list[str] = []
 metrics: dict[str, object] = {}
 
 
-def check(ok: bool, label: str, detail: str = "") -> bool:
+def check(ok: bool, label: str, detail: str = "") -> None:
     print(f"  [{'PASS' if ok else 'FAIL'}] {label}" + (f": {detail}" if detail else ""))
     if not ok:
         failures.append(label)
-    return ok
 
 
 def skip(label: str, reason: str) -> None:
@@ -73,6 +72,19 @@ def wait_js(condition: str, timeout_ms: int = 10000) -> dict:
     # The CLI call must outlive the browser-side wait, or it is killed before the wait ends.
     return ab(
         "wait", "--fn", condition, "--timeout", str(timeout_ms), timeout=timeout_ms / 1000 + 30
+    )
+
+
+def start_long_task_log(name: str) -> None:
+    """Record every long task (>50 ms by definition) from now on into window[name]."""
+    js(
+        f"""(() => {{
+  window.{name} = [];
+  new PerformanceObserver((list) => {{
+    for (const e of list.getEntries()) window.{name}.push(Math.round(e.duration));
+  }}).observe({{ type: "longtask" }});
+  return true;
+}})()"""
     )
 
 

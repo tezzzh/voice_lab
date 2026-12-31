@@ -59,7 +59,8 @@ async def build(
             model_error = f"Gemini 超过 {timeout_s:g} 秒没有返回"
         except GeminiUnavailable as error:
             model_error = str(error)
-        except Exception as error:  # noqa: BLE001 - any model failure must not hide the library
+        except Exception as error:
+            # Any model failure is caught on purpose: it must never hide the library numbers.
             model_error = f"Gemini 出错：{type(error).__name__}"
     return {
         "recording": path.name,

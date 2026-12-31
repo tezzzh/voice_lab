@@ -27,7 +27,7 @@ def keyboard_layout() -> dict:
 
 
 @app.post("/api/recordings")
-async def upload_recording(request: Request, sampleRate: int) -> dict:  # noqa: N803 (query name)
+async def upload_recording(request: Request, sampleRate: int) -> dict:
     """Body: raw 16-bit little-endian mono PCM. Reads at most MAX_UPLOAD_BYTES + 1 bytes."""
     declared = request.headers.get("content-length")
     if declared is not None and int(declared) > recordings.MAX_UPLOAD_BYTES:

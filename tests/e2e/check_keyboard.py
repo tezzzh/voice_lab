@@ -61,7 +61,6 @@ def run() -> None:
     check(label_of("C3") == "C" and label_of("C5") == "I", "C3 labelled C, C5 labelled I")
     screenshot("keyboard_default.png")
 
-    # Mouse: click A4.
     ab("click", '#piano [data-note="A4"]')
     hz = js("window.__voice.lastOscillatorHz")
     check(played()[-1:] == ["A4"], "mouse click on A4 plays A4", f"played={played()}")

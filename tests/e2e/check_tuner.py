@@ -6,18 +6,10 @@ Thresholds come from docs/design.md:
 - 0 audio dropouts
 """
 
-from browser import check, info, js, screenshot, text, wait_js
+from browser import check, info, js, screenshot, start_long_task_log, text, wait_js
 
 LATENCY_P95_MAX_MS = 100
 RUN_SECONDS = 10
-
-LONG_TASK_OBSERVER = """(() => {
-  window.__longTasks = [];
-  new PerformanceObserver((list) => {
-    for (const e of list.getEntries()) window.__longTasks.push(Math.round(e.duration));
-  }).observe({ type: "longtask" });
-  return true;
-})()"""
 
 COLLECT = """(async () => {
   await new Promise((r) => setTimeout(r, %d));
@@ -38,7 +30,7 @@ COLLECT = """(async () => {
 def run() -> None:
     print("tuner:")
     check(text("#tuner-note") == "—", "tuner idle before start", f"note={text('#tuner-note')!r}")
-    js(LONG_TASK_OBSERVER)
+    start_long_task_log("__longTasks")
 
     js("document.querySelector('#tuner-toggle').click()")
     shown = wait_js("document.querySelector('#tuner-note').textContent === 'A4'", 10000)

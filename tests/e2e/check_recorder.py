@@ -16,7 +16,7 @@ from pathlib import Path
 
 import check_feedback
 import numpy as np
-from browser import check, info, js, screenshot, skip, text, wait_js
+from browser import check, info, js, screenshot, skip, start_long_task_log, text, wait_js
 
 HEAP_GROWTH_MAX_MB = 20
 SR = 48000
@@ -62,14 +62,6 @@ def check_wav(path: Path, expected_seconds: float, tolerance: float) -> None:
     peak = float(np.max(np.abs(samples)))
     check(peak > 0.05, "WAV is not silent", f"peak amplitude={peak:.3f}")
 
-
-LONG_TASK_OBSERVER = """(() => {
-  window.__recLongTasks = [];
-  new PerformanceObserver((list) => {
-    for (const e of list.getEntries()) window.__recLongTasks.push(Math.round(e.duration));
-  }).observe({ type: "longtask" });
-  return true;
-})()"""
 
 SAVED = "document.querySelector('#record-status').textContent.includes('已保存')"
 HEAP_AFTER_GC = "(() => { gc(); return performance.memory.usedJSHeapSize; })()"
@@ -117,12 +109,11 @@ def short_clip() -> None:
 
 
 def full_clip() -> None:
-    js(LONG_TASK_OBSERVER)
+    start_long_task_log("__recLongTasks")
     heap_before = js(HEAP_AFTER_GC)
     js("document.querySelector('#record-toggle').click()")
     wait_js("document.querySelector('#record-status').textContent === '录音中'", 10000)
-    # 120 s of recording plus upload time.
-    stopped = wait_js(SAVED, 150000)
+    stopped = wait_js(SAVED, 150000)  # 120 s of recording plus upload time
     status = text("#record-status")
     check(
         bool(stopped.get("success")) and (status or "").startswith("到 2 分钟自动停止"),
