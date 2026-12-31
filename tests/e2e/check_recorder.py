@@ -14,6 +14,7 @@ import os
 import wave
 from pathlib import Path
 
+import check_feedback
 import numpy as np
 from browser import check, info, js, screenshot, text, wait_js
 
@@ -112,6 +113,7 @@ def short_clip() -> None:
     )
     check(played is not None and played > 0.3, "player plays back", f"currentTime={played}")
     screenshot("recorder_saved.png")
+    check_feedback.run(name)
 
 
 def full_clip() -> None:

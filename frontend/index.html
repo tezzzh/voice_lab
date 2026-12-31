@@ -34,6 +34,25 @@
       <div><audio id="record-player" controls hidden></audio></div>
     </section>
 
+    <section id="feedback" class="panel" data-state="idle">
+      <h2>练声反馈</h2>
+      <p id="feedback-status" class="hint">录音保存后自动分析</p>
+      <div class="fb-columns">
+        <div class="fb-column">
+          <h3>专业库数值</h3>
+          <div id="fb-library"></div>
+        </div>
+        <div class="fb-column">
+          <h3>Gemini 判断</h3>
+          <div id="fb-model"></div>
+        </div>
+        <div class="fb-column">
+          <h3>分歧</h3>
+          <div id="fb-cross"></div>
+        </div>
+      </div>
+    </section>
+
     <section id="keyboard" class="panel">
       <h2>钢琴键盘</h2>
       <p id="keyboard-octave" class="hint">加载中</p>

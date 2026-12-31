@@ -6,7 +6,7 @@ import numpy as np
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 
-from app import keyboard, recordings
+from app import feedback, gemini, keyboard, recordings
 from app.tuner import TunerSession
 
 app = FastAPI(title="voice-practice")
@@ -50,6 +50,18 @@ def get_recording(name: str) -> FileResponse:
     if path is None:
         raise HTTPException(404, "没有这个录音")
     return FileResponse(path, media_type="audio/wav")
+
+
+@app.post("/api/recordings/{name}/feedback")
+async def recording_feedback(name: str) -> dict:
+    path = recordings.find(name)
+    if path is None:
+        raise HTTPException(404, "没有这个录音")
+    try:
+        judge = gemini.judge_from_env()
+    except gemini.GeminiUnavailable as error:
+        return await feedback.build(path, None, unavailable_reason=str(error))
+    return await feedback.build(path, judge)
 
 
 @app.websocket("/api/tuner")

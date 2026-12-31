@@ -1,4 +1,5 @@
 import "./debug";
+import { setupFeedback } from "./feedback";
 import { setupKeyboard } from "./keyboard";
 import { setupRecorder } from "./recorder";
 import { setupTuner } from "./tuner";
@@ -17,6 +18,7 @@ fetch("/api/health")
 
 setupTuner();
 setupRecorder();
+setupFeedback();
 setupKeyboard().catch((error: unknown) => {
   document.querySelector("#keyboard-octave")!.textContent = `键盘加载失败：${String(error)}`;
 });
