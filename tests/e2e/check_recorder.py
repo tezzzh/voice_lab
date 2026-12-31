@@ -16,7 +16,7 @@ from pathlib import Path
 
 import check_feedback
 import numpy as np
-from browser import check, info, js, screenshot, text, wait_js
+from browser import check, info, js, screenshot, skip, text, wait_js
 
 HEAP_GROWTH_MAX_MB = 20
 SR = 48000
@@ -157,10 +157,18 @@ def full_clip() -> None:
         info("2-min WAV size MB", round(path.stat().st_size / 1048576, 2))
 
 
-def run() -> None:
+def run(fast: bool = False) -> None:
     print("recorder:")
     check(text("#record-timer") == "0:00 / 2:00", "timer idle at 0:00")
     short_clip()
-    full_clip()
+    if fast:
+        skip(
+            "2-min recording (auto-stop, heap growth, dropouts, long tasks, 120 s WAV)",
+            "--fast",
+        )
+        expected = 1
+    else:
+        full_clip()
+        expected = 2
     files = sorted(p.name for p in recordings_dir().glob("*.wav"))
-    check(len(files) == 2, "exactly two recordings saved", json.dumps(files))
+    check(len(files) == expected, f"exactly {expected} recording(s) saved", json.dumps(files))

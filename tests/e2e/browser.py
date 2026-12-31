@@ -10,6 +10,7 @@ ARTIFACTS = ROOT / "artifacts" / "verify"
 SESSION = f"verify-{os.getpid()}"
 
 failures: list[str] = []
+skipped: list[str] = []
 metrics: dict[str, object] = {}
 
 
@@ -18,6 +19,12 @@ def check(ok: bool, label: str, detail: str = "") -> bool:
     if not ok:
         failures.append(label)
     return ok
+
+
+def skip(label: str, reason: str) -> None:
+    """A check that was not run. Printed so a fast run is never mistaken for a full one."""
+    skipped.append(label)
+    print(f"  [SKIP] {label}: {reason}")
 
 
 def info(label: str, value: object) -> None:

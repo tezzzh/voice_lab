@@ -2,6 +2,7 @@
 
 Run from the repo root (scripts/verify.sh does this). Exit 0 when every check passes,
 1 when a check fails, 3 when the servers or the browser cannot start.
+`--fast` skips the 2-minute recording; every skipped check is printed as [SKIP].
 Each feature's checks live in its own check_*.py module.
 """
 
@@ -16,7 +17,19 @@ import time
 import check_keyboard
 import check_recorder
 import check_tuner
-from browser import ARTIFACTS, ROOT, ab, check, failures, info, js, metrics, screenshot, text
+from browser import (
+    ARTIFACTS,
+    ROOT,
+    ab,
+    check,
+    failures,
+    info,
+    js,
+    metrics,
+    screenshot,
+    skipped,
+    text,
+)
 
 BACKEND_PORT = 8710
 FRONTEND_PORT = 4173
@@ -83,7 +96,7 @@ def browser_health_checks() -> None:
     check(not bad, "no failed network requests", "; ".join(bad))
 
 
-def run_checks() -> None:
+def run_checks(fast: bool) -> None:
     opened = ab("open", URL)
     if not opened.get("success"):
         print(f"browser failed to open {URL}: {opened.get('error')}")
@@ -91,11 +104,16 @@ def run_checks() -> None:
     page_checks()
     check_tuner.run()
     check_keyboard.run()
-    check_recorder.run()
+    check_recorder.run(fast=fast)
     browser_health_checks()
 
 
 def main() -> int:
+    fast = "--fast" in sys.argv[1:]
+    unknown = [a for a in sys.argv[1:] if a != "--fast"]
+    if unknown:
+        print(f"unknown arguments: {unknown}; only --fast is supported")
+        return 2
     for port in (BACKEND_PORT, FRONTEND_PORT):
         if port_in_use(port):
             print(f"port {port} is already in use; stop that process first")
@@ -124,7 +142,7 @@ def main() -> int:
             if not wait_for_port(port):
                 print(f"server on port {port} did not start")
                 return 3
-        run_checks()
+        run_checks(fast)
     finally:
         ab("close")
         for server in servers:
@@ -137,11 +155,13 @@ def main() -> int:
         recordings_tmp.cleanup()
 
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
-    (ARTIFACTS / "e2e_metrics.json").write_text(json.dumps(metrics, indent=2, ensure_ascii=False))
+    report = {"mode": "fast" if fast else "full", "skipped": skipped, **metrics}
+    (ARTIFACTS / "e2e_metrics.json").write_text(json.dumps(report, indent=2, ensure_ascii=False))
+    mode = "fast" if fast else "full"
     if failures:
-        print(f"E2E FAILED: {', '.join(failures)}")
+        print(f"E2E FAILED ({mode}): {', '.join(failures)}")
         return 1
-    print("E2E PASSED")
+    print(f"E2E PASSED ({mode}, {len(skipped)} skipped)")
     return 0
 
 
