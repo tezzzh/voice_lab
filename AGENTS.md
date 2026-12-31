@@ -17,4 +17,4 @@ Project skills live in `.pi/skills/`. Read the matching `SKILL.md` before starti
 ## Hard rules
 
 - Verification goes only through `./scripts/verify.sh`. Never claim a change works without its real exit code.
-- Skills run in this single agent. Do not spawn subagents or parallel workers.
+- Skills run in this single agent. Do not spawn subagents or parallel workers within a single pi session.

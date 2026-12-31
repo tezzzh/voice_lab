@@ -13,10 +13,12 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections import Counter
 
 import check_keyboard
 import check_recorder
 import check_tuner
+import checklist
 from browser import (
     ARTIFACTS,
     ROOT,
@@ -26,6 +28,7 @@ from browser import (
     info,
     js,
     metrics,
+    passed,
     screenshot,
     skipped,
     text,
@@ -96,6 +99,36 @@ def browser_health_checks() -> None:
     check(not bad, "no failed network requests", "; ".join(bad))
 
 
+COUNTS = ARTIFACTS / "e2e_counts.json"
+
+
+def write_counts(mode: str) -> list[str]:
+    """Write e2e_counts.json for verify.sh. Returns problems with the checklist, if any.
+
+    expected comes from checklist.py. passed only counts listed checks, so passed == expected
+    means every listed check ran and passed. skipped counts listed checks that never ran
+    (for example after the browser failed to start).
+    """
+    want = checklist.labels(mode)
+    ran = Counter(passed) + Counter(failures)
+    counts = {
+        "mode": mode,
+        "expected": checklist.expected(mode),
+        "passed": sum((Counter(passed) & want).values()),
+        "failed": len(failures),
+        "skipped": sum((want - ran).values()),
+    }
+    ARTIFACTS.mkdir(parents=True, exist_ok=True)
+    tmp = COUNTS.with_suffix(".tmp")
+    tmp.write_text(json.dumps(counts, indent=2) + "\n")
+    tmp.replace(COUNTS)
+    print(f"E2E counts ({mode}): {counts}")
+    problems = [f"not in checklist.py: {k}" for k in (ran - want)]
+    if not failures:
+        problems += [f"listed but did not run: {k}" for k in (want - ran)]
+    return problems
+
+
 def run_checks(fast: bool) -> None:
     opened = ab("open", URL)
     if not opened.get("success"):
@@ -114,6 +147,25 @@ def main() -> int:
     if unknown:
         print(f"unknown arguments: {unknown}; only --fast is supported")
         return 2
+    mode = "fast" if fast else "full"
+    COUNTS.unlink(missing_ok=True)
+    try:
+        code = run_e2e(fast)
+    except SystemExit as stop:
+        code = stop.code if isinstance(stop.code, int) else 1
+    # Counts are written on every path, including early exits, so verify.sh never has to
+    # guess them from the terminal output.
+    problems = write_counts(mode)
+    if code == 0 and problems:
+        print("E2E checklist mismatch (update tests/e2e/checklist.py):")
+        for problem in problems:
+            print(f"  {problem}")
+        return 1
+    return code
+
+
+def run_e2e(fast: bool) -> int:
+    mode = "fast" if fast else "full"
     for port in (BACKEND_PORT, FRONTEND_PORT):
         if port_in_use(port):
             print(f"port {port} is already in use; stop that process first")
@@ -131,7 +183,18 @@ def main() -> int:
             stderr=subprocess.DEVNULL,
         ),
         subprocess.Popen(
-            ["npx", "vite", "preview", "--port", str(FRONTEND_PORT), "--strictPort"],
+            # Bind IPv4 explicitly: URL and wait_for_port use 127.0.0.1, and Node may resolve
+            # vite's default "localhost" to ::1 only.
+            [
+                "npx",
+                "vite",
+                "preview",
+                "--host",
+                "127.0.0.1",
+                "--port",
+                str(FRONTEND_PORT),
+                "--strictPort",
+            ],
             cwd=ROOT / "frontend",
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
@@ -155,9 +218,8 @@ def main() -> int:
         recordings_tmp.cleanup()
 
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
-    report = {"mode": "fast" if fast else "full", "skipped": skipped, **metrics}
+    report = {"mode": mode, "skipped": skipped, **metrics}
     (ARTIFACTS / "e2e_metrics.json").write_text(json.dumps(report, indent=2, ensure_ascii=False))
-    mode = "fast" if fast else "full"
     if failures:
         print(f"E2E FAILED ({mode}): {', '.join(failures)}")
         return 1

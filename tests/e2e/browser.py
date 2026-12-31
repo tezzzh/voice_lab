@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
 
@@ -9,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ARTIFACTS = ROOT / "artifacts" / "verify"
 SESSION = f"verify-{os.getpid()}"
 
+passed: list[str] = []
 failures: list[str] = []
 skipped: list[str] = []
 metrics: dict[str, object] = {}
@@ -16,8 +18,11 @@ metrics: dict[str, object] = {}
 
 def check(ok: bool, label: str, detail: str = "") -> None:
     print(f"  [{'PASS' if ok else 'FAIL'}] {label}" + (f": {detail}" if detail else ""))
-    if not ok:
+    if ok:
+        passed.append(label)
+    else:
         failures.append(label)
+        failure_screenshot(label)
 
 
 def skip(label: str, reason: str) -> None:
@@ -88,10 +93,30 @@ def start_long_task_log(name: str) -> None:
     )
 
 
-def screenshot(name: str) -> Path:
+def _capture(name: str) -> tuple[Path, bool]:
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     path = ARTIFACTS / name
     path.unlink(missing_ok=True)
     taken = ab("screenshot", str(path))
-    check(bool(taken.get("success")) and path.exists(), f"screenshot {name} saved", str(path))
+    return path, bool(taken.get("success")) and path.exists()
+
+
+def screenshot(name: str) -> Path:
+    path, ok = _capture(name)
+    check(ok, f"screenshot {name} saved", str(path))
     return path
+
+
+def failure_screenshot(label: str) -> None:
+    """Capture the page the moment a check fails, as artifacts/verify/fail-<check>.png.
+
+    Not a check itself, so it does not change the pass/fail counts.
+    """
+    slug = re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")[:60] or "check"
+    name = f"fail-{slug}.png"
+    n = 2
+    while (ARTIFACTS / name).exists():
+        name = f"fail-{slug}-{n}.png"
+        n += 1
+    path, ok = _capture(name)
+    print(f"  [SHOT] {path if ok else 'failure screenshot not saved: ' + name}")
