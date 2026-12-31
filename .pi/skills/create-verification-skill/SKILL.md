@@ -5,7 +5,7 @@ license: MIT (see LICENSE)
 disable-model-invocation: true
 ---
 
-<!-- Ported to pi from github.com/poteto/pstack (MIT, LICENSE in this folder), commit af458a9.
+<!-- Ported to pi from github.com/cursor/plugins/tree/main/pstack (MIT, LICENSE in this folder), commit af458a9.
 Only changes: .cursor/skills -> .pi/skills, /name -> /skill:name, license line. -->
 
 # Create a verification skill
