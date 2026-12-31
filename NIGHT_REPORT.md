@@ -8,10 +8,10 @@
 
 | 功能 | commit | 验证命令 | 退出码 | pytest | E2E |
 |---|---|---|---|---|---|
-| 1. 调音器 | `5627fc5` | `./scripts/verify.sh` | 0 | 31 passed | 全部 PASS |
-| 2. 钢琴键盘 | `7f43eca` | `./scripts/verify.sh` | 0 | 42 passed | 全部 PASS |
-| 3. 练声录音 | `50bb7a8` | `./scripts/verify.sh` | 0 | 57 passed | 全部 PASS |
-| 4. 练声反馈 | `287113f` | `./scripts/verify.sh` | 0 | 86 passed | 74 PASS，0 FAIL |
+| 1. 调音器 | `90b99ee` | `./scripts/verify.sh` | 0 | 31 passed | 全部 PASS |
+| 2. 钢琴键盘 | `257239c` | `./scripts/verify.sh` | 0 | 42 passed | 全部 PASS |
+| 3. 练声录音 | `f1b090c` | `./scripts/verify.sh` | 0 | 57 passed | 全部 PASS |
+| 4. 练声反馈 | `449830f` | `./scripts/verify.sh` | 0 | 86 passed | 74 PASS，0 FAIL |
 
 最后一次运行（功能 4 提交前）用了 144 秒，其中约 120 秒是真实录满 2 分钟。
 
