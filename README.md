@@ -1,4 +1,4 @@
-# learn_potato · 练声
+# voice_lab · 练声
 
 在本机运行的练声小工具，有四个功能：调音器、钢琴键盘、练声录音和练声反馈。前端很薄，用 Vite 和 TypeScript 写成。音高检测、录音保存和声学分析都在 Python 后端完成，用的是 FastAPI 和 [parselmouth](https://github.com/YannickJadoul/Parselmouth)（Praat）。
 
