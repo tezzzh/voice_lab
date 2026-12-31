@@ -36,6 +36,8 @@ up() {
   echo "$id" > "$RUN/run_id"
   echo "$evidence" > "$RUN/evidence_dir"
   echo "$recordings" > "$RUN/recordings_dir"
+  git -C "$ROOT" rev-parse --short HEAD > "$RUN/commit"
+  git -C "$ROOT" status --porcelain -- backend frontend config | wc -l | tr -d " " > "$RUN/dirty"
 
   (cd "$ROOT/backend" && uv sync --frozen -q)
   (cd "$ROOT/frontend" && npx vite build > "$evidence/vite-build.log" 2>&1) \
@@ -67,6 +69,9 @@ doctor() {
   ok() { echo "  [OK]   $*"; }
   bad() { echo "  [FAIL] $*"; fail=1; }
   echo "doctor: run $(state run_id)"
+  head="$(git -C "$ROOT" rev-parse --short HEAD)"
+  [ "$head" = "$(state commit)" ] && ok "built from commit $head ($(state dirty) uncommitted app files at launch)" \
+    || bad "HEAD is $head but this instance was built from $(state commit). Run down, then up."
 
   for pair in "backend:$BACKEND_PORT" "frontend:$FRONTEND_PORT"; do
     name="${pair%%:*}"; port="${pair##*:}"; pid="$(state "$name.pid")"

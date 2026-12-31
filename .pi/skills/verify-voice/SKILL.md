@@ -1,6 +1,6 @@
 ---
 name: verify-voice
-description: Drive the 练声 (voice practice) web app in real Chrome with agent-browser and a fake 440 Hz mic, and collect evidence (DOM text, screenshots checked with view_image.py, perf numbers). Use to verify a user-facing feature of this repo (tuner, piano keyboard, recording, feedback), to pick verify.sh --fast vs full, or to clean up ports 8710/4173 after a run.
+description: Drive the 练声 (voice practice) web app in real Chrome with agent-browser and a fake 440 Hz mic, and collect evidence (DOM text, screenshots checked with view_image.py, perf numbers). Use to verify a user-facing feature of this repo (page load, tuner, piano keyboard, recording, feedback), to pick verify.sh --fast vs full, or to clean up ports 8710/4173 after a run.
 ---
 
 # verify-voice
@@ -39,6 +39,7 @@ The stack and `verify.sh` use the same ports, so run them one at a time. The use
 
 Read-only. Run it first whenever something looks off. Every line must be `[OK]`:
 
+- the instance was built from the current git commit. `up` records HEAD and the number of uncommitted files under `backend/`, `frontend/` and `config/`. If HEAD moved, run `down`, then `up`.
 - the recorded backend and frontend PIDs own :8710 and :4173
 - `/api/health` returns `{"status":"ok"}` through the 4173 proxy
 - `/api/keyboard` returns 45 keys
@@ -66,6 +67,7 @@ agent-browser wait --fn "document.querySelector('#backend-status').textContent =
 Put everything for a manual run in `$VERIFY_EVIDENCE` (`artifacts/verify-voice/evidence/<run-id>/`). `verify.sh` writes its own to `artifacts/verify/`. Both folders are git-ignored and are never deleted by cleanup.
 
 - **Action and result.** For each step, record the command and the DOM text it produced (`agent-browser get text <sel>`). DOM text decides pass or fail. A screenshot only supports it.
+- **Accessibility snapshot.** Next to every screenshot, save `agent-browser snapshot -i > "$VERIFY_EVIDENCE/<feature-id>.aria.txt"`. It records the button names and headings the user saw.
 - **Screenshots.** Use `agent-browser screenshot "$VERIFY_EVIDENCE/<name>.png"`, then check each one with `~/.pi/agent/skills/view-image/scripts/view_image.py <png> "<question>"`. Ask questions that can be checked ("quote the note name"). Never use `read` on images. An extension blocks it.
 - **Side effects.** A recording must exist as a WAV in `$VERIFY_RECORDINGS` with 48 kHz, mono, 16-bit, and the right length. Check this with Python `wave`, not with the page text alone.
 - **Health.** Run `agent-browser errors` and `agent-browser console`. Neither may contain errors. `agent-browser network requests` must have no status >= 400.
@@ -86,7 +88,13 @@ When `verify.sh` is interrupted (Ctrl-C, timeout), its servers can be left behin
 
 Read [`features/README.md`](features/README.md) before driving. Each feature file is a recipe. A proof that drives only one entry point of a feature is incomplete when the map lists more.
 
-## Unverified
+## Stand-in gaps
 
-- The real microphone path (getUserMedia on a real device) is not covered by any automated check. The fake mic bypasses device selection. A real user got all-zero audio because Chrome's mic setting pointed at a virtual device (IdeaShare).
+Every run here uses a stand-in microphone. Each line below is something the stand-in does that a real user's Chrome does not. These steps stay unverified until someone runs with a real mic.
+
+- `--use-fake-ui-for-media-stream` grants the microphone without a prompt. A real user sees a permission prompt and can deny it. The denied path (the status line shows `出错：...`) is never driven.
+- `--use-fake-device-for-media-stream` replaces device choice. Chrome's own mic setting and macOS's input device are ignored, so a wrong device (a real user once had Chrome set to the virtual device IdeaShare, which produced an all-zero WAV) cannot happen here.
+- `--use-file-for-fake-audio-capture` feeds a clean, looped 440 Hz sine at a fixed level. A real voice has noise, vibrato, onsets and silence. The tuner's octave accuracy on a real voice and real HNR values (5–30 dB instead of about 90 dB) are not observed.
+- `--disable-features=AudioServiceOutOfProcess` moves audio capture into the browser process. A user's normal Chrome runs audio out of process.
+- `--js-flags=--expose-gc` and `--enable-precise-memory-info` change memory reporting only, so they have no effect on behaviour. They are listed so nobody copies them into a user profile.
 - Headphones and Bluetooth input (16 kHz call mode) were never tested.

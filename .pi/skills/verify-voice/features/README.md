@@ -21,7 +21,7 @@ This folder is the maintained source for verifying what a user of the 练声 pag
 ## Proof and skip reporting
 
 - Capture each user action and the state it produced, not only the final screen.
-- For UI proof, give the DOM text plus a screenshot in `$VERIFY_EVIDENCE`, checked with `view_image.py`.
+- For UI proof, give the DOM text, an accessibility snapshot (`agent-browser snapshot -i > "$VERIFY_EVIDENCE/<feature-id>.aria.txt"`), and a screenshot in `$VERIFY_EVIDENCE` checked with `view_image.py`.
 - For a recording, also give the WAV parameters read from the file on disk.
 - Name the feature ID (for example `tuner-stable`) with every artifact.
 - If a path cannot be reached, report the command you tried and the precondition that was missing. Do not count it as verified through another path.
@@ -32,6 +32,7 @@ Each feature file starts with an H1 title and one paragraph describing what the 
 
 ## Features
 
+- [Page load](./page-load.md): the page reaches the backend, shows four idle panels, and loads with no errors.
 - [Tuner](./tuner.md): start or stop the mic, see the note with its octave, Hz, cents and 准/偏高/偏低, plus the latency and dropout numbers.
 - [Piano keyboard](./keyboard.md): 45 keys from E2 to C6, mouse play, computer-key play, and Z/X octave shift.
 - [Practice recording](./recording.md): record, stop or auto-stop at 2:00, save the WAV, play it back.
@@ -43,7 +44,7 @@ The six screenshots that `./scripts/verify.sh` writes to `artifacts/verify/`, an
 
 | Screenshot | Feature | Taken after | Must show |
 |---|---|---|---|
-| `home.png` | page load | `#backend-status` is `ok` | title 练声, "后端状态：ok · 请戴耳机", tuner "未开始", button 开始调音器 |
+| `home.png` | [page load](./page-load.md) `load-backend`, `load-panels` | `#backend-status` is `ok` | title 练声, "后端状态：ok · 请戴耳机", tuner "未开始", button 开始调音器 |
 | `tuner_a4.png` | [tuner](./tuner.md) `tuner-stable` | 10 s tuner run | A4, 440.0 Hz, 0 音分, 准, button 停止调音器 |
 | `keyboard_default.png` | [keyboard](./keyboard.md) `kb-layout`, `kb-computer` | page load | E2 at far left, C6 at far right, black keys in groups of 2 and 3, blue key letters C…I on C3–C5, "电脑键盘：C3–C5（Z 降八度，X 升八度）" |
 | `keyboard_low.png` | [keyboard](./keyboard.md) `kb-octave` | Z, Z | "电脑键盘：E2–C4…", leftmost lettered key is E2 labelled B |

@@ -24,7 +24,7 @@ Preconditions:
 - **Start.** Run `agent-browser click "#tuner-toggle"`, then `agent-browser wait --fn "document.querySelector('#tuner-note').textContent === 'A4'" --timeout 10000`. It returns `true`.
 - **Stable reading.** Run `get text` on `#tuner-note`, `#tuner-hz`, `#tuner-cents`, `#tuner-status` and `#tuner-toggle`. They return `A4`, `440.0 Hz`, `0 音分` (±1 allowed), `准` and `停止调音器`.
 - **Perf.** Let it run for 10 s, then run `agent-browser eval "(()=>{const l=[...window.__voice.tunerLatencyMs].sort((a,b)=>a-b);return JSON.stringify({replies:l.length,p95:l[Math.floor(.95*l.length)],dropouts:window.__voice.audioDropouts})})()"`. Expect `replies` ≥ 150, `p95` < 100 ms (measured about 6 ms), and `dropouts` 0.
-- **Proof.** Run `agent-browser screenshot "$VERIFY_EVIDENCE/tuner_a4.png"`, then `view_image.py "$VERIFY_EVIDENCE/tuner_a4.png" "调音器显示的大号音名、Hz、音分、状态分别是什么？逐字引用。"`. The answer quotes A4, 440.0 Hz, 0 音分 and 准.
+- **Proof.** Run `agent-browser snapshot -i > "$VERIFY_EVIDENCE/tuner-stable.aria.txt"` (it lists the `停止调音器` button) and `agent-browser screenshot "$VERIFY_EVIDENCE/tuner_a4.png"`, then `view_image.py "$VERIFY_EVIDENCE/tuner_a4.png" "调音器显示的大号音名、Hz、音分、状态分别是什么？逐字引用。"`. The answer quotes A4, 440.0 Hz, 0 音分 and 准.
 - **Stop.** Run `agent-browser click "#tuner-toggle"`, then `agent-browser get text "#tuner-status"`. It returns `已停止`.
 
 ## Gotchas
