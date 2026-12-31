@@ -12,7 +12,7 @@ Only a real run of `./scripts/verify.sh` can show that a change works. "It compi
 - When the user asks "does it work", "is it fixed", or "are the tests green".
 
 ## Hard rules
-1. Run `./scripts/verify.sh` from the project root, plus any arguments it takes. Do not swap in an ad-hoc command and call it verification.
+1. Run `./scripts/verify.sh` from the project root, plus any arguments it takes. Do not swap in an ad-hoc command and call it verification. `--fast` skips the 2-minute recording and is for quick loops only. Report a fast run as fast, and make the last run before "done" or a commit the full one. Modes, the manual stack, and feature recipes are in `.pi/skills/verify-voice/SKILL.md`.
 2. Report three things, copied from the real run:
    - Command: the exact command line.
    - Exit code: the value of `$?`. Do not write "passed" without the number.
