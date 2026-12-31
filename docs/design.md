@@ -124,7 +124,7 @@
 | 5. 录音保存测试 | 文件出现在 `recordings/`，48 kHz、单声道、16 位，时长正确。超过 2 分钟或 16 MB 的请求被拒绝 | pytest |
 | 6. 校准逻辑测试 | 没有 key、超时、报错时，专业库数值照常返回。漏气方向不一致时标"不确定"。第一次 Gemini 请求不含专业库数值 | pytest，假的 Gemini |
 | 7. 前端检查 | 类型检查和构建 | `tsc --noEmit`、`vite build` |
-| 8. 端到端测试 | 见下文 | `agent-browser` 加 Chrome 159 |
+| 8. 端到端测试 | 见下文 | `agent-browser` 加 Chrome |
 
 ### 端到端测试
 
@@ -150,7 +150,7 @@
 
 - 另写 `scripts/check-gemini.sh`，需要 `GEMINI_API_KEY`，手动执行，不放进 `verify.sh`。
 - 用它做前提 1 的对比实验：同一个人分别用正常发声和故意漏气各录一段，看 Gemini 能否稳定区分。
-- agent 听不到音频。实测过：通过 kiro 网关的 Opus 5.5 收不到音频。全局的 `listen-audio` skill 等拿到 Gemini key 后，和这个脚本一起做。
+- agent 听不到音频。实测过：当前使用的模型网关不会把音频传给模型。全局的 `listen-audio` skill 等拿到 Gemini key 后，和这个脚本一起做。
 - 录音会发到 Google 的服务器，涉及隐私的录音不要发。
 
 ### 文件
@@ -162,7 +162,8 @@
 ### 已验证
 
 - **fake-mic 能用，但启动参数要多加一个。** 必须加 `--disable-features=AudioServiceOutOfProcess`，否则采到的是静音（peak=0）。在 Chrome 159 上测到 439.45 Hz，采样率 48000。
-- **项目根目录的 `./agent-browser.json` 不能用。** 自动读取时会忽略 `args` 和 `executablePath`，所以配置文件放在 `config/` 下，显式加载。
+- **项目根目录的 `./agent-browser.json` 不能用。** 自动读取时会忽略 `args`，所以配置文件放在 `config/` 下，显式加载。
+- **配置里不写 Chrome 路径。** agent-browser 默认使用它自己下载的 Chrome（实测 153 版，fake mic 测到 439.5 Hz）。要用本机安装的 Chrome，设置环境变量 `AGENT_BROWSER_EXECUTABLE_PATH`，例如 macOS 上的 `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`。
 
 ### 还没验证（按风险从高到低）
 
