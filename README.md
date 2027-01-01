@@ -68,7 +68,7 @@ agent-browser install      # 下载 agent-browser 自带的 Chrome
 ./scripts/verify.sh        # 约 2.5 分钟，完整模式
 ```
 
-`verify.sh` 依次运行 ruff、pytest、`tsc --noEmit`、`vite build` 和 E2E，有一步失败就退出，返回非零退出码。E2E 会启动后端（8710）和 `vite preview`（4173），所以这两个端口要空着。E2E 检查的内容：
+`verify.sh` 依次运行 ruff、pytest、`tsc --noEmit`、`vite build` 和 E2E，有一步失败就退出，返回非零退出码。E2E 会启动后端和 `vite preview`，端口默认 8710/4173，可用环境变量 `VOICE_LAB_BACKEND_PORT`、`VOICE_LAB_FRONTEND_PORT` 覆盖，`vite preview` 的 `/api` 代理也跟着变；用到的两个端口要空着。例如 `VOICE_LAB_BACKEND_PORT=8720 VOICE_LAB_FRONTEND_PORT=4183 ./scripts/verify.sh`。端口值必须是 1-65535 的十进制整数，否则直接报错退出。开发服务器（`npm run dev`）仍固定在 5173。E2E 检查的内容：
 
 - 45 个音的八度准确率（pytest，合成信号）
 - 调音器延迟 p95 < 100 ms

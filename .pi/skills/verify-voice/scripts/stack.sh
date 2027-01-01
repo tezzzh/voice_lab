@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Manual verification stack for the voice-practice app. Uses the same ports as scripts/verify.sh,
 # so only one of the two can run at a time. Run from anywhere; paths resolve from this file.
+# Ports default to 8710 (backend) and 4173 (vite preview); override them with
+# VOICE_LAB_BACKEND_PORT and VOICE_LAB_FRONTEND_PORT (decimal 1-65535). 'up' records the ports
+# it used, and doctor/down reuse them.
 #
-#   stack.sh up       build the frontend, start backend :8710 and vite preview :4173 with a temp
+#   stack.sh up       build the frontend, start backend and vite preview with a temp
 #                     RECORDINGS_DIR, then run doctor
 #   stack.sh doctor   read-only: is the running instance ours, current, and usable?
 #   stack.sh env      print export lines for agent-browser: eval "$(stack.sh env)"
@@ -12,11 +15,30 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 RUN="$ROOT/artifacts/verify-voice/run"
-BACKEND_PORT=8710
-FRONTEND_PORT=4173
-URL="http://127.0.0.1:$FRONTEND_PORT"
 
 die() { echo "stack: $*" >&2; exit 1; }
+
+# Unset or empty means the default. Only plain decimal 1-65535 without leading zeros is accepted
+# (no "0x10", no "010"), the same rule as frontend/vite.config.ts and tests/e2e/run_e2e.py.
+port_from_env() {
+  local name="$1" default="$2" raw="${!1:-}"
+  [ -z "$raw" ] && { echo "$default"; return 0; }
+  [[ "$raw" =~ ^[1-9][0-9]{0,4}$ ]] && [ "$raw" -le 65535 ] \
+    || die "$name='$raw' is not a valid port (decimal 1-65535)"
+  echo "$raw"
+}
+
+# A running instance keeps the ports it was started with, whatever the environment says now.
+if [ -f "$RUN/backend_port" ] && [ -f "$RUN/frontend_port" ]; then
+  BACKEND_PORT="$(cat "$RUN/backend_port")"
+  FRONTEND_PORT="$(cat "$RUN/frontend_port")"
+else
+  BACKEND_PORT="$(port_from_env VOICE_LAB_BACKEND_PORT 8710)" || exit 1
+  FRONTEND_PORT="$(port_from_env VOICE_LAB_FRONTEND_PORT 4173)" || exit 1
+fi
+# vite.config.ts reads these for the preview port and the /api proxy target.
+export VOICE_LAB_BACKEND_PORT="$BACKEND_PORT" VOICE_LAB_FRONTEND_PORT="$FRONTEND_PORT"
+URL="http://127.0.0.1:$FRONTEND_PORT"
 listener() { lsof -nP -tiTCP:"$1" -sTCP:LISTEN 2>/dev/null | head -1 || true; }
 state() { cat "$RUN/$1" 2>/dev/null || true; }
 alive() { [ -n "$1" ] && kill -0 "$1" 2>/dev/null; }
@@ -36,6 +58,8 @@ up() {
   echo "$id" > "$RUN/run_id"
   echo "$evidence" > "$RUN/evidence_dir"
   echo "$recordings" > "$RUN/recordings_dir"
+  echo "$BACKEND_PORT" > "$RUN/backend_port"
+  echo "$FRONTEND_PORT" > "$RUN/frontend_port"
   git -C "$ROOT" rev-parse --short HEAD > "$RUN/commit"
   git -C "$ROOT" status --porcelain -- backend frontend config | wc -l | tr -d " " > "$RUN/dirty"
 
@@ -70,7 +94,7 @@ doctor() {
   fail=0
   ok() { echo "  [OK]   $*"; }
   bad() { echo "  [FAIL] $*"; fail=1; }
-  echo "doctor: run $(state run_id)"
+  echo "doctor: run $(state run_id) (backend :$BACKEND_PORT, frontend :$FRONTEND_PORT)"
   head="$(git -C "$ROOT" rev-parse --short HEAD)"
   [ "$head" = "$(state commit)" ] && ok "built from commit $head ($(state dirty) uncommitted app files at launch)" \
     || bad "HEAD is $head but this instance was built from $(state commit). Run down, then up."
@@ -180,5 +204,5 @@ case "${1:-}" in
   doctor) doctor ;;
   env) print_env ;;
   down) down ;;
-  *) sed -n '2,10p' "$0"; exit 2 ;;
+  *) sed -n '2,13p' "$0"; exit 2 ;;
 esac

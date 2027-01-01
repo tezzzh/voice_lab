@@ -11,7 +11,7 @@ The user opens the page and sees a black-and-white hero banner: the small kicker
 
 ## How to get to it (user POV)
 
-- Open `http://127.0.0.1:4173/` (manual stack or `verify.sh`) or `http://127.0.0.1:5173/` (the user's `npx vite` dev server) in Chrome.
+- Open `http://127.0.0.1:4173/` (manual stack or `verify.sh`; ports default 8710/4173, overridable with `VOICE_LAB_BACKEND_PORT` and `VOICE_LAB_FRONTEND_PORT`, so prefer `$VERIFY_URL`) or `http://127.0.0.1:5173/` (the user's `npx vite` dev server) in Chrome.
 
 ## Driving it with agent-browser
 
