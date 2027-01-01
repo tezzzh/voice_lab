@@ -4,6 +4,8 @@ Run from the repo root (scripts/verify.sh does this). Exit 0 when every check pa
 1 when a check fails, 3 when the servers or the browser cannot start.
 `--fast` skips the 2-minute recording; every skipped check is printed as [SKIP].
 Each feature's checks live in its own check_*.py module.
+Ports: backend 8710 and vite preview 4173 by default; override with VOICE_LAB_BACKEND_PORT and
+VOICE_LAB_FRONTEND_PORT. An invalid value exits with 2 before anything starts.
 """
 
 import json
@@ -34,8 +36,24 @@ from browser import (
     text,
 )
 
-BACKEND_PORT = 8710
-FRONTEND_PORT = 4173
+
+def port_from_env(name: str, default: int) -> int:
+    """Read a TCP port from the environment. Unset or empty means the default.
+
+    Only plain decimal 1-65535 without leading zeros is accepted (no "0x10", no "010"), the same
+    rule as frontend/vite.config.ts and .pi/skills/verify-voice/scripts/stack.sh.
+    """
+    raw = os.environ.get(name, "")
+    if raw == "":
+        return default
+    if not (raw.isascii() and raw.isdigit() and raw[0] != "0" and int(raw) <= 65535):
+        print(f"{name}={raw!r} is not a valid port (decimal 1-65535)", file=sys.stderr)
+        sys.exit(2)
+    return int(raw)
+
+
+BACKEND_PORT = port_from_env("VOICE_LAB_BACKEND_PORT", 8710)
+FRONTEND_PORT = port_from_env("VOICE_LAB_FRONTEND_PORT", 4173)
 URL = f"http://127.0.0.1:{FRONTEND_PORT}/"
 
 
@@ -174,6 +192,9 @@ def run_e2e(fast: bool) -> int:
     # The backend writes recordings to a throwaway folder, never to the user's recordings/.
     recordings_tmp = tempfile.TemporaryDirectory(prefix="voice-e2e-recordings-")
     os.environ["RECORDINGS_DIR"] = recordings_tmp.name
+    # vite.config.ts reads these for the preview port and the /api proxy target.
+    os.environ["VOICE_LAB_BACKEND_PORT"] = str(BACKEND_PORT)
+    os.environ["VOICE_LAB_FRONTEND_PORT"] = str(FRONTEND_PORT)
     servers = [
         subprocess.Popen(
             ["uv", "run", "uvicorn", "app.main:app", "--port", str(BACKEND_PORT)],

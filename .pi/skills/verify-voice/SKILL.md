@@ -1,11 +1,13 @@
 ---
 name: verify-voice
-description: Drive the 练声 (voice practice) web app in real Chrome with agent-browser and a fake 440 Hz mic, and collect evidence (DOM text, screenshots checked with view_image.py, perf numbers). Use to verify a user-facing feature of this repo (page load, tuner, piano keyboard, recording, feedback), to pick verify.sh --fast vs full, or to clean up ports 8710/4173 after a run.
+description: Drive the 练声 (voice practice) web app in real Chrome with agent-browser and a fake 440 Hz mic, and collect evidence (DOM text, screenshots checked with view_image.py, perf numbers). Use to verify a user-facing feature of this repo (page load, tuner, piano keyboard, recording, feedback), to pick verify.sh --fast vs full, or to clean up ports 8710/4173 (defaults, overridable with VOICE_LAB_BACKEND_PORT/VOICE_LAB_FRONTEND_PORT) after a run.
 ---
 
 # verify-voice
 
-The app is a local web page. A Python backend (FastAPI, `backend/`) serves `/api/*` on `127.0.0.1:8710`. A built Vite frontend (`frontend/`) is served on `127.0.0.1:4173` and proxies `/api` (including the tuner WebSocket) to 8710. Chrome is driven with the `agent-browser` CLI, and the microphone is replaced by `tests/fixtures/a4_440hz.wav` (3 s, 440 Hz, looped).
+The app is a local web page. A Python backend (FastAPI, `backend/`) serves `/api/*` on `127.0.0.1:8710`. A built Vite frontend (`frontend/`) is served on `127.0.0.1:4173` and proxies `/api` (including the tuner WebSocket) to the backend port. Chrome is driven with the `agent-browser` CLI, and the microphone is replaced by `tests/fixtures/a4_440hz.wav` (3 s, 440 Hz, looped).
+
+Ports: default 8710/4173, overridable with the environment variables `VOICE_LAB_BACKEND_PORT` and `VOICE_LAB_FRONTEND_PORT`. `verify.sh` (through `tests/e2e/run_e2e.py`), `stack.sh`, and `frontend/vite.config.ts` read the same two variables: the backend port, the `vite preview` port, and the `/api` proxy target all follow them. The dev server stays on 5173. A value that is not a decimal port 1-65535 (for example `abc`, `0x10`, `70000`) makes all three exit with an error before anything starts. The rest of this skill writes 8710 and 4173; read them as the current values of those variables.
 
 This skill adds to `.pi/skills/verification/SKILL.md` and does not replace it. Only `./scripts/verify.sh` decides "done". The manual stack below is for looking at one feature, collecting extra evidence, or debugging a failing E2E check.
 
@@ -27,9 +29,9 @@ This skill adds to `.pi/skills/verification/SKILL.md` and does not replace it. O
 .pi/skills/verify-voice/scripts/stack.sh up
 ```
 
-`up` refuses to start when 8710 or 4173 is taken, and prints the owner. Do not kill that owner unless you started it. It may be a `verify.sh` run or the user's dev server. `up` then runs `uv sync --frozen`, `vite build`, and starts uvicorn and `vite preview --host 127.0.0.1` with a temp `RECORDINGS_DIR` (without `--host`, Node binds `localhost` to `::1` only here and the 127.0.0.1 doctor checks fail). It is ready only when it prints `doctor: usable`.
+`up` reads the two port variables once and records them in the run folder, so `doctor`, `env` and `down` keep using the ports the run started with. It refuses to start when 8710 or 4173 is taken, and prints the owner. Do not kill that owner unless you started it. It may be a `verify.sh` run or the user's dev server. `up` then runs `uv sync --frozen`, `vite build`, and starts uvicorn and `vite preview --host 127.0.0.1` with a temp `RECORDINGS_DIR` (without `--host`, Node binds `localhost` to `::1` only here and the 127.0.0.1 doctor checks fail). It is ready only when it prints `doctor: usable`.
 
-The stack and `verify.sh` use the same ports, so run them one at a time. The user's dev server (`npx vite` on 5173, backend on 8710) also takes 8710.
+The stack and `verify.sh` use the same ports, so run them one at a time, or give one of them other ports, for example `VOICE_LAB_BACKEND_PORT=8720 VOICE_LAB_FRONTEND_PORT=4183 ./scripts/verify.sh`. The user's dev server (`npx vite` on 5173, backend on 8710) also takes 8710.
 
 ## Doctor
 
