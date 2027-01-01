@@ -220,6 +220,9 @@ button:focus-visible { outline: 3px dashed var(--ink); outline-offset: 3px; clip
 .key.white.down { background: var(--ink); }
 .key.white.down .note-name,
 .key.white.down .computer-key { color: var(--paper); }
+/* pressed mapped keys drop the label backing so paper text sits on the ink face */
+.key.white.mapped.down .note-name,
+.key.white.mapped.down .computer-key { background: transparent; color: var(--paper); }
 .key.black.down { background: var(--paper); outline: 2px solid var(--ink); outline-offset: -2px; }
 .key.black.down .computer-key { color: var(--ink); }
 .note-name { font-size: 10px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
