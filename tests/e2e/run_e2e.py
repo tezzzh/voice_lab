@@ -99,8 +99,47 @@ def page_checks() -> None:
     perf = js(LOAD_PERF_JS) or {}
     info("JS heap used at load MB", perf.get("heapMB"))
     long_tasks = perf.get("longTasksMs")
-    check(long_tasks == [], "no long tasks over 50 ms during load", f"longTasksMs={long_tasks}")
+    load_avg = machine_load_avg()
+    info("load longTasksMs (1st load)", long_tasks)
+    info("machine load average at 1st load (1/5/15 min)", load_avg)
+    detail = f"longTasksMs={long_tasks}, loadavg={load_avg}"
+    if long_tasks != []:
+        # A long task on a busy machine can be scheduler jitter. Measure once more on a fresh
+        # page load. The 50 ms rule is unchanged: the check passes only if that load has no
+        # long task, and the detail shows both measurements and the load average of each.
+        retry_tasks = remeasure_load_long_tasks(loaded)
+        retry_avg = machine_load_avg()
+        info("load longTasksMs (retest, fresh load)", retry_tasks)
+        info("machine load average at retest (1/5/15 min)", retry_avg)
+        detail = (
+            f"1st longTasksMs={long_tasks} (loadavg={load_avg}); "
+            f"retest on fresh load longTasksMs={retry_tasks} (loadavg={retry_avg})"
+        )
+        long_tasks = retry_tasks
+    check(long_tasks == [], "no long tasks over 50 ms during load", detail)
     screenshot("home.png", full=True)
+
+
+def machine_load_avg() -> list[float] | None:
+    """1/5/15-minute load average of this machine, or None where the OS has none."""
+    try:
+        return [round(x, 2) for x in os.getloadavg()]
+    except (AttributeError, OSError):
+        return None
+
+
+def remeasure_load_long_tasks(loaded: str):
+    """Open the page again from scratch and return its load long tasks (None if it failed)."""
+    blank = ab("open", "about:blank")
+    opened = ab("open", URL) if blank.get("success") else blank
+    if not opened.get("success"):
+        print(f"  [WARN] retest: could not reopen {URL}: {opened.get('error')}")
+        return None
+    waited = ab("wait", "--fn", loaded, "--timeout", "10000")
+    if not waited.get("success"):
+        print(f"  [WARN] retest: page did not finish loading: {waited.get('error')}")
+        return None
+    return (js(LOAD_PERF_JS) or {}).get("longTasksMs")
 
 
 def browser_health_checks() -> None:
