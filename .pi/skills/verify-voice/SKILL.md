@@ -27,7 +27,7 @@ This skill adds to `.pi/skills/verification/SKILL.md` and does not replace it. O
 .pi/skills/verify-voice/scripts/stack.sh up
 ```
 
-`up` refuses to start when 8710 or 4173 is taken, and prints the owner. Do not kill that owner unless you started it. It may be a `verify.sh` run or the user's dev server. `up` then runs `uv sync --frozen`, `vite build`, and starts uvicorn and `vite preview` with a temp `RECORDINGS_DIR`. It is ready only when it prints `doctor: usable`.
+`up` refuses to start when 8710 or 4173 is taken, and prints the owner. Do not kill that owner unless you started it. It may be a `verify.sh` run or the user's dev server. `up` then runs `uv sync --frozen`, `vite build`, and starts uvicorn and `vite preview --host 127.0.0.1` with a temp `RECORDINGS_DIR` (without `--host`, Node binds `localhost` to `::1` only here and the 127.0.0.1 doctor checks fail). It is ready only when it prints `doctor: usable`.
 
 The stack and `verify.sh` use the same ports, so run them one at a time. The user's dev server (`npx vite` on 5173, backend on 8710) also takes 8710.
 
@@ -82,7 +82,7 @@ Put everything for a manual run in `$VERIFY_EVIDENCE` (`artifacts/verify-voice/e
 
 `down` does four things: it closes the agent-browser session, stops only the PIDs that `up` recorded (it checks their command line first), deletes the temp recordings, and checks that :8710 and :4173 are free. It keeps the evidence folder and lists it. Never kill by process name. Run `down` after every failed attempt too.
 
-When `verify.sh` is interrupted (Ctrl-C, timeout), its servers can be left behind. Find them with `lsof -nP -iTCP:8710 -iTCP:4173 -sTCP:LISTEN` and check the command with `ps -o command= -p <pid>`. Stop only the processes from this repo: `.venv/bin/python ... uvicorn app.main:app --port 8710` or `vite preview --port 4173`. Then check that `agent-browser session list` shows no `verify-*` session.
+When `verify.sh` is interrupted (Ctrl-C, timeout), its servers can be left behind. Find them with `lsof -nP -iTCP:8710 -iTCP:4173 -sTCP:LISTEN` and check the command with `ps -o command= -p <pid>`. Stop only the processes from this repo: `.venv/bin/python ... uvicorn app.main:app --port 8710` or `vite preview --host 127.0.0.1 --port 4173` (older runs: `vite preview --port 4173`). Then check that `agent-browser session list` shows no `verify-*` session.
 
 ## Feature map
 

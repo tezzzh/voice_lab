@@ -50,7 +50,9 @@ up() {
     "$BACKEND_PORT" > "$evidence/backend.log" 2>&1 &
   echo $! > "$RUN/backend.pid"
   cd "$ROOT/frontend"
-  nohup bash -c 'exec node_modules/.bin/vite preview --port "$0" --strictPort' \
+  # Bind IPv4 explicitly: URL and the doctor use 127.0.0.1, and Node resolves vite's default
+  # "localhost" to ::1 only on this machine (same fix as tests/e2e/run_e2e.py).
+  nohup bash -c 'exec node_modules/.bin/vite preview --host 127.0.0.1 --port "$0" --strictPort' \
     "$FRONTEND_PORT" > "$evidence/frontend.log" 2>&1 &
   echo $! > "$RUN/frontend.pid"
   cd "$ROOT"

@@ -25,7 +25,7 @@ Preconditions:
   - 专业库: `谐噪比 HNR` above 18 dB, `频谱斜率` in dB, and `漏气（按 HNR）没有`.
   - Gemini: the keys 气息, 闭合, 漏气, 声区, 挤嗓子 and 说明, with 说明 containing `模拟`.
   - 分歧: `漏气没有` and a note containing `方向一致`.
-- **Proof.** Run `agent-browser snapshot -i > "$VERIFY_EVIDENCE/fb-columns.aria.txt"` (it lists the three column headings) and `agent-browser screenshot "$VERIFY_EVIDENCE/feedback.png"`, then ask `view_image.py` for the three column titles, every label and value, and whether anything is cut off or misaligned.
+- **Proof.** Run `agent-browser snapshot -i > "$VERIFY_EVIDENCE/fb-columns.aria.txt"` (it lists the three column headings) and, with `#feedback` scrolled into view, `agent-browser screenshot "$VERIFY_EVIDENCE/feedback.png"`, then ask `view_image.py` for the three column titles, every label and value, and whether anything is cut off or misaligned.
 
 ## Gotchas
 

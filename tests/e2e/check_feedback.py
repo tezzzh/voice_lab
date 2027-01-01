@@ -59,4 +59,4 @@ def run(recording_name: str | None) -> None:
 
     check(cross.get("漏气") == "没有", "cross-check agrees on breathiness", f"{cross}")
     check("方向一致" in cross.get("说明", ""), "cross-check explains agreement", f"{cross}")
-    screenshot("feedback.png")
+    screenshot("feedback.png", focus="#feedback")

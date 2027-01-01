@@ -82,7 +82,7 @@ def page_checks() -> None:
     info("JS heap used at load MB", perf.get("heapMB"))
     long_tasks = perf.get("longTasksMs")
     check(long_tasks == [], "no long tasks over 50 ms during load", f"longTasksMs={long_tasks}")
-    screenshot("home.png")
+    screenshot("home.png", full=True)
 
 
 def browser_health_checks() -> None:
