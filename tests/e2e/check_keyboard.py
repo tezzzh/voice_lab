@@ -59,7 +59,7 @@ def run() -> None:
     label = text("#keyboard-octave")
     check(label == "电脑键盘：C3–C5（Z 降八度，X 升八度）", "default octave C3-C5", f"{label!r}")
     check(label_of("C3") == "C" and label_of("C5") == "I", "C3 labelled C, C5 labelled I")
-    screenshot("keyboard_default.png")
+    screenshot("keyboard_default.png", focus="#keyboard")
 
     ab("click", '#piano [data-note="A4"]')
     hz = js("window.__voice.lastOscillatorHz")
@@ -90,7 +90,7 @@ def run() -> None:
     check(len(played()) == before, "key C below E2 plays nothing", f"played={played()[-1:]}")
     press("b")
     check(played()[-1:] == ["E2"], "key B plays E2", f"played={played()[-1:]}")
-    screenshot("keyboard_low.png")
+    screenshot("keyboard_low.png", focus="#keyboard")
 
     down = js("document.querySelectorAll('#piano .key.down').length")
     check(down == 0, "no key left pressed after key-up", f"down={down}")

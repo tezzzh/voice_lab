@@ -65,7 +65,7 @@ def run() -> None:
     )
     check(text("#tuner-note") == "A4", "still A4 after run", f"note={text('#tuner-note')!r}")
 
-    screenshot("tuner_a4.png")
+    screenshot("tuner_a4.png", focus="#tuner")
 
     js("document.querySelector('#tuner-toggle').click()")
     stopped = wait_js("document.querySelector('#tuner-status').textContent === '已停止'", 5000)

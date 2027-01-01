@@ -30,7 +30,7 @@ Preconditions:
 - **Octave up.** Run `agent-browser press x`, then `get text "#keyboard-octave"`, which returns `电脑键盘：C4–C6（Z 降八度，X 升八度）`. Then `press i` plays `C6`. Another `press x` leaves the hint unchanged.
 - **Octave down to the bottom.** Run `press z` twice. The hint reads `电脑键盘：E2–C4（Z 降八度，X 升八度）`. Then `press c` adds nothing to `playedNotes` (C2 is below E2), and `press b` plays `E2`.
 - **Release.** Run `agent-browser eval "document.querySelectorAll('#piano .key.down').length"`. It returns `0`.
-- **Proof.** Run `agent-browser snapshot -i > "$VERIFY_EVIDENCE/kb-layout.aria.txt"` and take `agent-browser screenshot "$VERIFY_EVIDENCE/keyboard_default.png"` on a fresh page and `keyboard_low.png` after Z Z. Ask `view_image.py` to name the far left and far right white keys, the 2-and-3 grouping of the black keys, the hint text, and the first and last lettered keys.
+- **Proof.** Run `agent-browser snapshot -i > "$VERIFY_EVIDENCE/kb-layout.aria.txt"` and take `agent-browser screenshot "$VERIFY_EVIDENCE/keyboard_default.png"` on a fresh page after scrolling `#keyboard` into view and `keyboard_low.png` after Z Z. Ask `view_image.py` to name the far left and far right white keys, the 2-and-3 grouping of the black keys, the hint text, and the first and last lettered keys.
 
 ## Gotchas
 

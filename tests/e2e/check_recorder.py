@@ -104,7 +104,7 @@ def short_clip() -> None:
         })()"""
     )
     check(played is not None and played > 0.3, "player plays back", f"currentTime={played}")
-    screenshot("recorder_saved.png")
+    screenshot("recorder_saved.png", focus="#recorder")
     check_feedback.run(name)
 
 

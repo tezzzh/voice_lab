@@ -93,16 +93,36 @@ def start_long_task_log(name: str) -> None:
     )
 
 
-def _capture(name: str) -> tuple[Path, bool]:
+def _capture(name: str, full: bool = False) -> tuple[Path, bool]:
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     path = ARTIFACTS / name
     path.unlink(missing_ok=True)
-    taken = ab("screenshot", str(path))
+    taken = ab("screenshot", "--full", str(path)) if full else ab("screenshot", str(path))
     return path, bool(taken.get("success")) and path.exists()
 
 
-def screenshot(name: str) -> Path:
-    path, ok = _capture(name)
+def _scroll_into_view(selector: str) -> None:
+    """Centre `selector` in the viewport before a capture (no smooth scroll, so no waiting).
+
+    The home page hero is taller than the 1280x577 viewport, so a plain viewport capture shows
+    only the banner (tez-loop-private#20). Scrolling does not change any state a check reads.
+    """
+    js(
+        "(() => { const el = document.querySelector(" + json.dumps(selector) + ");"
+        " if (el) el.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});"
+        " return !!el; })()"
+    )
+
+
+def screenshot(name: str, focus: str | None = None, full: bool = False) -> Path:
+    """Save artifacts/verify/<name> and record the check "screenshot <name> saved".
+
+    focus: CSS selector scrolled into view first, so the panel the screenshot is about is in frame.
+    full: capture the whole page instead of the viewport.
+    """
+    if focus:
+        _scroll_into_view(focus)
+    path, ok = _capture(name, full=full)
     check(ok, f"screenshot {name} saved", str(path))
     return path
 
