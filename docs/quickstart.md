@@ -15,7 +15,9 @@
 | 5173 | 前端开发服务器 `npm run dev`（`strictPort`） | `frontend/vite.config.ts` |
 | 4173 | `vite preview`，只在 E2E 里用 | `frontend/vite.config.ts`、`tests/e2e/run_e2e.py` |
 
-前端在 5173 和 4173 上都把 `/api` 代理到 `http://127.0.0.1:8710`。
+前端在 5173 和 4173 上都把 `/api` 代理到后端（默认 `http://127.0.0.1:8710`）。
+
+后端和 preview 端口默认 8710 / 4173，可以用环境变量 `VOICE_LAB_BACKEND_PORT`、`VOICE_LAB_FRONTEND_PORT` 覆盖（`frontend/vite.config.ts`、`tests/e2e/run_e2e.py`、`.pi/skills/verify-voice/scripts/stack.sh` 都读这两个变量；不是合法端口号时报错退出）。tez-loop 并行跑多个任务时，用它给每个任务分配自己的一组端口。开发服务器 5173 不变。
 
 ## 启动后端
 
@@ -69,7 +71,7 @@ agent-browser install          # 下载 agent-browser 自带的 Chrome
 
 注意：
 
-- 8710 和 4173 必须空着。E2E 启动前发现端口被占用会返回退出码 3。按上面的方式手动启动的后端也占 8710，跑验证前先停掉它。
+- 要用的两个端口（默认 8710 和 4173，见上）必须空着。E2E 启动前发现端口被占用会返回退出码 3。按上面的方式手动启动的后端也占 8710，跑验证前先停掉它。
 - E2E 的录音写进临时目录，跑完删除，不会写进 `recordings/`。
 - 想用本机安装的 Chrome，设置 `AGENT_BROWSER_EXECUTABLE_PATH`。
 
